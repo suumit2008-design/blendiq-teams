@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BlendIQ</title>
+  <script src="https://res.cdn.office.net/teams-js/2.24.0/js/MicrosoftTeams.min.js"></script>
+  <style>
+    body { font-family: -apple-system, "Segoe UI", system-ui, sans-serif; margin: 0; height: 100vh;
+           display: flex; align-items: center; justify-content: center; background: #faf9f8; color: #242424; }
+    .box { text-align: center; max-width: 420px; padding: 24px; }
+    h1 { font-size: 20px; margin: 0 0 8px; }
+    p { font-size: 14px; color: #616161; margin: 0 0 20px; }
+    button { background: #0b2f55; color: #fff; border: 0; border-radius: 8px; padding: 10px 22px;
+             font-size: 14px; cursor: pointer; }
+    #err { color: #b3261e; font-size: 13px; margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>BlendIQ</h1>
+    <p id="msg">Opening BlendIQ&hellip;</p>
+    <button id="signin" style="display:none">Sign in to BlendIQ</button>
+    <div id="err"></div>
+  </div>
+  <script>
+    // >>> Set this to your BlendIQ (asi-travel) app URL, no trailing slash <<<
+    var APP_URL = 'https://asi-travel-7214119327730999.aws.databricksapps.com';
+
+    var msg = document.getElementById('msg');
+    var btn = document.getElementById('signin');
+    var err = document.getElementById('err');
+
+    function openApp() { window.location.replace(APP_URL + '/'); }
+
+    function signIn() {
+      err.textContent = '';
+      microsoftTeams.authentication.authenticate({
+        url: APP_URL + '/auth-start',
+        width: 600,
+        height: 650
+      }).then(openApp).catch(function (e) {
+        err.textContent = 'Sign-in did not finish (' + (e && e.message ? e.message : e) + '). Please try again.';
+        btn.style.display = 'inline-block';
+      });
+    }
+
+    btn.addEventListener('click', signIn);
+
+    microsoftTeams.app.initialize().then(function () {
+      // Teams desktop only allows the sign-in popup after a click. If the user is
+      // already signed in, the popup closes by itself in about a second.
+      msg.textContent = 'Click to open BlendIQ in Teams.';
+      btn.textContent = 'Open BlendIQ';
+      btn.style.display = 'inline-block';
+    }).catch(function () {
+      // Not inside Teams (opened in a normal browser): go straight to the app.
+      openApp();
+    });
+  </script>
+</body>
+</html>
